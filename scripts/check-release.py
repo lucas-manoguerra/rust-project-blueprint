@@ -8,6 +8,28 @@ import subprocess
 import sys
 from pathlib import Path
 
+_NUMBER = r"(?:0|[1-9][0-9]*)"
+_PRERELEASE_ID = r"(?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
+_BUILD_ID = r"[0-9A-Za-z-]+"
+SEMVER_TAG = re.compile(
+    r"^v" + _NUMBER + r"\." + _NUMBER + r"\." + _NUMBER
+    + r"(?:-" + _PRERELEASE_ID + r"(?:\." + _PRERELEASE_ID + r")*)?"
+    + r"(?:\+" + _BUILD_ID + r"(?:\." + _BUILD_ID + r")*)?$"
+)
+
+
+def is_valid_semver_tag(tag: str) -> bool:
+    """Return whether tag is a v-prefixed SemVer 2.0.0 identifier."""
+    return SEMVER_TAG.fullmatch(tag) is not None
+
+
+def has_changelog_section(content: str, version: str) -> bool:
+    """Return whether changelog contains a heading for the exact version."""
+    heading = re.compile(
+        rf"^## \[{re.escape(version)}\](?: - .*)?$", re.MULTILINE
+    )
+    return heading.search(content) is not None
+
 
 def fail(message: str) -> int:
     print(f"RELEASE CHECK: FAIL: {message}", file=sys.stderr)
@@ -19,12 +41,7 @@ def main() -> int:
         return fail("usage: python scripts/check-release.py vMAJOR.MINOR.PATCH[-PRERELEASE]")
 
     tag = sys.argv[1]
-    semver = re.compile(
-        r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
-        r"(?:-([0-9A-Za-z.-]+))?(?:\+([0-9A-Za-z.-]+))?$"
-    )
-    match = semver.fullmatch(tag)
-    if not match:
+    if not is_valid_semver_tag(tag):
         return fail(f"tag {tag!r} is not a valid v-prefixed SemVer tag")
 
     root = Path(__file__).resolve().parents[1]
@@ -61,8 +78,7 @@ def main() -> int:
     if not changelog.is_file():
         return fail("CHANGELOG.md is missing")
     content = changelog.read_text(encoding="utf-8")
-    heading = re.compile(rf"^## \[{re.escape(version)}\](?: - .*)?$", re.MULTILINE)
-    if not heading.search(content):
+    if not has_changelog_section(content, version):
         return fail(f"CHANGELOG.md has no section for [{version}]")
     if not re.search(r"^## \[Unreleased\]$", content, re.MULTILINE):
         return fail("CHANGELOG.md must retain an [Unreleased] section")
