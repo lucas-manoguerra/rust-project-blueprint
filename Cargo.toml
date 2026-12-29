@@ -1,0 +1,21 @@
+[package]
+name = "rust-project-blueprint"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Plantilla adaptable para proyectos Rust mantenibles"
+license = "MIT"
+readme = "README.md"
+
+[lib]
+name = "rust_project_blueprint"
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
