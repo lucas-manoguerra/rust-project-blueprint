@@ -1,17 +1,26 @@
-name: Security audit
+name: Security
+
 on:
   schedule:
     - cron: "23 5 * * 1"
   workflow_dispatch:
   pull_request:
+
 permissions:
   contents: read
+
 jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - uses: rustsec/audit-check@v2
+      - name: RustSec advisory database
+        uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install cargo-deny
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+          arguments: --all-features
