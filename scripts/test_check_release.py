@@ -1,7 +1,19 @@
 """Unit tests for release tag and changelog validation."""
+import importlib.util
 import unittest
+from pathlib import Path
 
-from check_release import has_changelog_section, is_valid_semver_tag
+# The production script uses a hyphenated filename for direct CLI execution.
+# Load it by path so unittest discovery works consistently on every platform.
+_SPEC = importlib.util.spec_from_file_location(
+    "check_release", Path(__file__).with_name("check-release.py")
+)
+if _SPEC is None or _SPEC.loader is None:
+    raise ImportError("could not load scripts/check-release.py")
+_MODULE = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_MODULE)
+has_changelog_section = _MODULE.has_changelog_section
+is_valid_semver_tag = _MODULE.is_valid_semver_tag
 
 
 class ReleaseTagTests(unittest.TestCase):
