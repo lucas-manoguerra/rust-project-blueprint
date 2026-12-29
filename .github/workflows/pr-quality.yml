@@ -26,6 +26,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - name: Test release metadata validator
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Formatting
         run: cargo fmt --all -- --check
       - name: Clippy
