@@ -11,14 +11,16 @@ Lee README, Cargo.toml, este archivo y la documentación aplicable. Inspecciona 
 - No introduzcas unsafe, macros, capas o crates sin necesidad demostrada.
 - No ocultes errores ni edites lockfiles manualmente.
 - No rompas contratos sin autorización y documentación de migración.
+- Mantén workflows con permisos mínimos y revisa acciones de terceros.
 
 ## Flujo obligatorio
 1. Resume plan, alcance y riesgos.
 2. Implementa cambios incrementales.
 3. Añade pruebas de éxito, error, límites y regresión.
 4. Ejecuta formato, Clippy, tests y rustdoc aplicables.
-5. Revisa diff, API accidental, dependencias, secretos y documentación.
-6. Informa comandos realmente ejecutados, resultados y limitaciones.
+5. Ejecuta `cargo deny check --all-features` si está instalado.
+6. Revisa diff, API accidental, dependencias, secretos y documentación.
+7. Informa comandos realmente ejecutados, resultados y limitaciones.
 
 ## Validación
     cargo fmt --all -- --check
@@ -26,5 +28,6 @@ Lee README, Cargo.toml, este archivo y la documentación aplicable. Inspecciona 
     cargo test --workspace --all-features
     cargo test --workspace --doc
     cargo doc --workspace --no-deps
+    cargo deny check --all-features
 
 Nunca declares un comando aprobado si no observaste su resultado. Consulta skills/ para procedimientos especializados. Las skills no sustituyen aprobación humana para operaciones irreversibles.
