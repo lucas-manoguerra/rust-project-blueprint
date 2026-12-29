@@ -26,13 +26,22 @@ Plantilla adaptable para bibliotecas, CLI, servicios y workspaces Rust. Proporci
     cargo deny check
 
 ## CI
-La matriz inicial ejecuta calidad en Linux, Windows y macOS, además de comprobar la MSRV declarada. Los workflows de seguridad ejecutan RustSec y cargo-deny; CodeQL analiza el código. Adapta targets y sistemas operativos al soporte real del producto: una matriz verde no sustituye pruebas sobre plataformas que no se declaran soportadas.
+La matriz inicial ejecuta calidad en Linux, Windows y macOS, además de comprobar la MSRV declarada. Los workflows de seguridad ejecutan RustSec y cargo-deny; CodeQL analiza el código. El workflow PR quality repite los controles principales en cada pull request. Adapta targets y sistemas operativos al soporte real del producto: una matriz verde no sustituye pruebas sobre plataformas no declaradas como soportadas.
 
-## Diseño
-La estructura inicial es pequeña deliberadamente. Crea un workspace solo si los límites de compilación, distribución, reutilización o aislamiento de dependencias lo justifican. Cargo impide ciclos entre crates, pero no garantiza cohesión de módulos ni límites de dominio; consulta [guardas de arquitectura](docs/architecture/guardrails.md).
+## Compatibilidad de API
+El workflow API compatibility es opt-in: añade la etiqueta check-api-compatibility a un PR para comparar la API con la rama base, o ejecútalo manualmente. Requiere una biblioteca con API pública y un baseline válido; para binarios o proyectos sin baseline, el resultado debe interpretarse como no aplicable/bloqueado, no como compatible. La comprobación automática no sustituye la revisión semver.
+
+## Auditoría local
+- Linux/macOS: bash scripts/audit.sh
+- Windows PowerShell: ./scripts/audit.ps1
+
+Los informes se guardan en reports/; consulta [cómo interpretarlos](docs/operations/audit-reports.md). Los controles que no se ejecuten se marcan explícitamente como SKIP.
+
+## Diseño y decisiones
+La estructura inicial es pequeña deliberadamente. Crea un workspace solo si los límites de compilación, distribución, reutilización o aislamiento de dependencias lo justifican. Cargo impide ciclos entre crates, pero no garantiza cohesión de módulos ni límites de dominio; consulta [guardas de arquitectura](docs/architecture/guardrails.md). Registra decisiones duraderas con la [plantilla ADR](docs/architecture/adr-template.md).
 
 ## Agentes
-Lee AGENTS.md antes de actuar y consulta las guías especializadas en skills/. Revisa cada diff y exige evidencia de las validaciones.
+Lee AGENTS.md antes de actuar y consulta las guías especializadas en skills/. Las skills agent-workflow, pull-request-review y compatibility-review definen entradas, precondiciones, procedimiento, resultados, criterios de aceptación y límites de seguridad. Revisa cada diff y exige evidencia de las validaciones.
 
 ## Licencia
 LICENSE contiene una propuesta MIT. Confirma que sea la licencia adecuada antes de distribuir.
