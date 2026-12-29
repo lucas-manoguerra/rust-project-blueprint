@@ -14,25 +14,32 @@ El workflow Security genera `Cargo.lock` en el runner antes de ejecutar RustSec 
 
 ## Procedencia y attestations
 
-La plantilla no habilita attestations automáticamente. Para firmar procedencia de un artefacto en GitHub Actions, el workflow que lo genera debe conceder explícitamente `id-token: write` y `attestations: write` (además de `contents: read`) y ejecutar `actions/attest@v4` después de crear el artefacto. GitHub documenta también `artifact-metadata: write` para el almacenamiento de metadatos en la configuración actual.
+Las attestations no se generan automáticamente en CI ni en el workflow normal de release. El workflow manual **Manual artifact attestations** reconstruye los artefactos desde un tag existente y genera dos attestations de GitHub:
+- Procedencia SLSA del paquete fuente `.crate`.
+- Attestation SBOM CycloneDX 1.7 asociada al mismo paquete.
 
-Ejemplo opcional para un workflow dedicado, tras decidir qué artefacto se atestará:
+Este flujo está separado de la validación/empaquetado habitual. No crea tags, GitHub Releases ni publica en crates.io. Los permisos elevados están limitados al job de attestations: `id-token: write`, `attestations: write` y `artifact-metadata: write`, junto con los permisos de lectura requeridos.
 
-```yaml
-permissions:
-  contents: read
-  id-token: write
-  attestations: write
-  artifact-metadata: write
+### Protección obligatoria del entorno
 
-steps:
-  - name: Generate build provenance
-    uses: actions/attest@v4
-    with:
-      subject-path: path/to/release-artifact
-```
+Antes de usar el flujo, configura el entorno `release-approval` en **Settings → Environments**:
+1. Añade como único Required reviewer al mantenedor responsable (o los revisores reales que correspondan).
+2. Deja desactivado **Prevent self-review** para que el único mantenedor pueda aprobar su propia ejecución manual.
+3. Guarda las reglas de protección.
 
-No copies este bloque a workflows de CI generales. Añadir estos permisos cambia la capacidad del workflow y requiere una decisión explícita del mantenedor. Para verificar un artefacto descargado, usa `gh attestation verify <archivo> --repo <owner/repo>` con una versión de GitHub CLI que soporte attestations.
+GitHub permite que una sola persona de la lista de Required reviewers apruebe el job. La configuración de este entorno es una condición de seguridad: el workflow consulta la configuración antes de compilar y falla sin crear attestations si no encuentra un Required reviewer o si está activado Prevent self-review. No alcanza con que exista un entorno sin reglas de protección.
+
+En repositorios públicos, los entornos y Required reviewers están disponibles en los planes actuales de GitHub Free, Pro y Team. Consulta la documentación de GitHub sobre [entornos y revisores requeridos](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
+
+### Ejecución y verificación
+
+1. Ejecuta manualmente **Manual artifact attestations** desde Actions e indica un tag `vMAJOR.MINOR.PATCH` existente.
+2. Aprueba el job mediante el entorno `release-approval`.
+3. Descarga el artefacto `attested-source-crate-<tag>` y verifica `SHA256SUMS.txt` con `sha256sum -c SHA256SUMS.txt`.
+4. Verifica la procedencia del paquete con `gh attestation verify <archivo.crate> --repo <owner/repo>`.
+5. Revisa en GitHub las attestations asociadas al digest del artefacto. La attestation SBOM debe identificar el documento CycloneDX suministrado.
+
+La attestation prueba la relación entre el artefacto y el workflow/identidad que lo generó; no demuestra que el software sea seguro ni que el SBOM sea exhaustivo.
 
 ## Integridad y reproducibilidad
 
