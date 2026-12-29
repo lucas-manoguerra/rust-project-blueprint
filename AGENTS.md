@@ -18,7 +18,7 @@ Lee README, Cargo.toml, este archivo y la documentación aplicable. Inspecciona 
 2. Implementa cambios incrementales.
 3. Añade pruebas de éxito, error, límites y regresión.
 4. Ejecuta formato, Clippy, tests y rustdoc aplicables.
-5. Ejecuta `cargo deny check --all-features` si está instalado.
+5. Ejecuta `cargo deny check` si está instalado.
 6. Revisa diff, API accidental, dependencias, secretos y documentación.
 7. Informa comandos realmente ejecutados, resultados y limitaciones.
 
@@ -28,6 +28,6 @@ Lee README, Cargo.toml, este archivo y la documentación aplicable. Inspecciona 
     cargo test --workspace --all-features
     cargo test --workspace --doc
     cargo doc --workspace --no-deps
-    cargo deny check --all-features
+    cargo deny check
 
 Nunca declares un comando aprobado si no observaste su resultado. Consulta skills/ para procedimientos especializados. Las skills no sustituyen aprobación humana para operaciones irreversibles.
