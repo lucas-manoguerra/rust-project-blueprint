@@ -22,7 +22,13 @@ El workflow se ejecuta al enviar un tag `vMAJOR.MINOR.PATCH` (también admite pr
 
 Luego ejecuta formato, Clippy, tests, doctests, generación de rustdoc, inspección del contenido y `cargo package`. Instala `cargo-cyclonedx` en una versión fijada y genera un SBOM CycloneDX 1.7 JSON. Sube el archivo `.crate`, el SBOM y sus checksums SHA-256 como artefactos con retención de 30 días.
 
-El artefacto principal es un paquete fuente Cargo, no un binario ejecutable. El SBOM describe el grafo de dependencias resuelto para la configuración utilizada; consulta [seguridad de la cadena de suministro](../security/supply-chain.md). Descarga los artefactos desde la ejecución del workflow y verifica los checksums antes de distribuirlos.
+El artefacto principal es un paquete fuente Cargo, no un binario ejecutable. El SBOM describe el grafo de dependencias resuelto para la configuración utilizada por el generador; consulta [seguridad de la cadena de suministro](../security/supply-chain.md). Descarga los artefactos desde la ejecución del workflow y verifica los checksums antes de distribuirlos.
+
+## Attestations manuales
+
+El workflow separado **Manual artifact attestations** se ejecuta únicamente mediante `workflow_dispatch` y recibe un tag existente. Vuelve a validar y construir el paquete, genera el SBOM y los checksums, y crea attestations firmadas de procedencia SLSA y SBOM. Antes de continuar, requiere que el entorno protegido `release-approval` esté configurado con al menos un Required reviewer y con **Prevent self-review** desactivado; el job requiere una aprobación del entorno. En un proyecto individual, configura al único mantenedor como Required reviewer.
+
+Este flujo no crea tags ni GitHub Releases, no publica en crates.io y no modifica el workflow normal de release. Consulta [seguridad de la cadena de suministro](../security/supply-chain.md) para la configuración del entorno y la verificación de attestations.
 
 ## Binarios multiplataforma
 
@@ -35,9 +41,7 @@ Solo añade una matriz de binarios cuando el producto contenga targets ejecutabl
 
 La compilación cruzada confirma que se pudo compilar para un target; no demuestra que el binario funcione allí. No generes binarios para plataformas no soportadas solo para ampliar la matriz.
 
-## Procedencia y publicación
-
-Las attestations firmadas no están habilitadas por defecto. Para habilitarlas, revisa la [política de cadena de suministro](../security/supply-chain.md), aprueba explícitamente el aumento de permisos y limita esos permisos al workflow que genera los artefactos.
+## Publicación
 
 Después de revisar y aprobar los artefactos:
 1. Crea el GitHub Release asociado al tag, si corresponde.
