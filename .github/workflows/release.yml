@@ -35,6 +35,9 @@ jobs:
         with:
           components: rustfmt, clippy
 
+      - name: Test release validator
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+
       - name: Validate tag, package version and changelog
         env:
           RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
