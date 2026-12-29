@@ -30,4 +30,4 @@ Lee README, Cargo.toml, este archivo y la documentación aplicable. Inspecciona 
     cargo doc --workspace --no-deps
     cargo deny check
 
-Nunca declares un comando aprobado si no observaste su resultado. Consulta skills/ para procedimientos especializados. Las skills no sustituyen aprobación humana para operaciones irreversibles.
+Nunca declares un comando aprobado si no observaste su resultado. Consulta skills/ para procedimientos especializados. Las skills no sustituyen aprobación humana para operaciones irreversibles. En un proyecto individual, basta la aprobación explícita de su único mantenedor; no inventes una segunda instancia de aprobación.
