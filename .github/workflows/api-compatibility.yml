@@ -1,0 +1,41 @@
+name: API compatibility (opt-in)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "src/**"
+      - "**/src/**"
+
+permissions:
+  contents: read
+
+jobs:
+  semver:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'check-api-compatibility')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-semver-checks
+        run: cargo install cargo-semver-checks --locked
+      - name: Fetch base branch
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags origin "${{ github.event.pull_request.base.ref }}:refs/remotes/origin/${{ github.event.pull_request.base.ref }}"
+      - name: Check API against base branch
+        if: github.event_name == 'pull_request'
+        run: cargo semver-checks check-release --baseline-rev "origin/${{ github.event.pull_request.base.ref }}"
+      - name: Check API against main
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          cargo semver-checks check-release --baseline-rev origin/main
