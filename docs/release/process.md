@@ -2,7 +2,7 @@
 
 ## Objetivo y alcance
 
-El workflow Release validation and packaging valida un tag y genera un paquete fuente Cargo como artefacto de GitHub Actions. No publica en crates.io, no crea un GitHub Release y no modifica tags. Tiene permisos de solo lectura sobre el contenido.
+El workflow Release validation and packaging valida un tag y genera un paquete fuente Cargo como artefacto de GitHub Actions. También adjunta un SBOM CycloneDX JSON y checksums SHA-256. No publica en crates.io, no crea un GitHub Release y no modifica tags. Tiene permisos de solo lectura sobre el contenido.
 
 ## Preparación
 
@@ -11,7 +11,7 @@ El workflow Release validation and packaging valida un tag y genera un paquete f
 3. Actualiza CHANGELOG.md: mueve los cambios pertinentes desde [Unreleased] a una sección con el número de versión, por ejemplo `## [1.2.3] - YYYY-MM-DD`. Mantén una sección [Unreleased].
 4. Actualiza la versión del paquete en Cargo.toml y los metadatos/migraciones que correspondan.
 5. Comprueba que la versión no haya sido publicada previamente y que el tag propuesto no exista.
-6. Solicita revisión y aprobación del mantenedor.
+6. Obtén aprobación explícita del mantenedor. En un proyecto individual, la aprobación de su único mantenedor es suficiente.
 
 ## Validación y artefactos
 
@@ -20,9 +20,9 @@ El workflow se ejecuta al enviar un tag `vMAJOR.MINOR.PATCH` (también admite pr
 - Coincidencia exacta entre tag y versión del paquete raíz Cargo.
 - Existencia de una sección de changelog para esa versión y conservación de [Unreleased].
 
-Luego ejecuta formato, Clippy, tests, doctests, generación de rustdoc, inspección del contenido y `cargo package`. Sube el archivo `.crate` y su checksum SHA-256 como artefacto con retención de 30 días.
+Luego ejecuta formato, Clippy, tests, doctests, generación de rustdoc, inspección del contenido y `cargo package`. Instala `cargo-cyclonedx` en una versión fijada y genera un SBOM CycloneDX 1.7 JSON. Sube el archivo `.crate`, el SBOM y sus checksums SHA-256 como artefactos con retención de 30 días.
 
-El artefacto es un paquete fuente Cargo, no un binario ejecutable. Descárgalo desde la ejecución del workflow y verifica el checksum antes de distribuirlo.
+El artefacto principal es un paquete fuente Cargo, no un binario ejecutable. El SBOM describe el grafo de dependencias resuelto para la configuración utilizada; consulta [seguridad de la cadena de suministro](../security/supply-chain.md). Descarga los artefactos desde la ejecución del workflow y verifica los checksums antes de distribuirlos.
 
 ## Binarios multiplataforma
 
@@ -35,9 +35,11 @@ Solo añade una matriz de binarios cuando el producto contenga targets ejecutabl
 
 La compilación cruzada confirma que se pudo compilar para un target; no demuestra que el binario funcione allí. No generes binarios para plataformas no soportadas solo para ampliar la matriz.
 
-## Publicación manual
+## Procedencia y publicación
 
-Después de revisar los artefactos y aprobarlos:
+Las attestations firmadas no están habilitadas por defecto. Para habilitarlas, revisa la [política de cadena de suministro](../security/supply-chain.md), aprueba explícitamente el aumento de permisos y limita esos permisos al workflow que genera los artefactos.
+
+Después de revisar y aprobar los artefactos:
 1. Crea el GitHub Release asociado al tag, si corresponde.
 2. Adjunta los artefactos y checksums verificados.
 3. Publica en crates.io únicamente si el proyecto es publicable y el mantenedor lo autorizó.
