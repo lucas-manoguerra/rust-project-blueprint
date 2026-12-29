@@ -35,6 +35,9 @@ jobs:
         with:
           components: rustfmt, clippy
 
+      - name: Resolve dependency graph
+        run: cargo generate-lockfile
+
       - name: Test release validator
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
@@ -64,6 +67,12 @@ jobs:
       - name: Build and verify distributable crate
         run: cargo package
 
+      - name: Install pinned CycloneDX generator
+        run: cargo install cargo-cyclonedx --version 0.5.10 --locked
+
+      - name: Generate CycloneDX SBOM
+        run: cargo cyclonedx --format json --spec-version 1.7 --override-filename sbom.cdx.json
+
       - name: Generate SHA-256 checksums
         shell: bash
         run: |
@@ -73,7 +82,7 @@ jobs:
             echo "Expected exactly one packaged crate; found ${#packages[@]}" >&2
             exit 1
           fi
-          sha256sum "${packages[@]}" > target/package/SHA256SUMS.txt
+          sha256sum "${packages[@]}" sbom.cdx.json > target/package/SHA256SUMS.txt
           cat target/package/SHA256SUMS.txt
 
       - name: Upload verified source package
@@ -83,5 +92,6 @@ jobs:
           path: |
             target/package/*.crate
             target/package/SHA256SUMS.txt
+            sbom.cdx.json
           if-no-files-found: error
           retention-days: 30
