@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   attest:
-    name: Build, attest and verify release artifacts
+    if: github.ref == 'refs/heads/main'
+    name: Build and attest release artifacts
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment:
@@ -52,6 +53,11 @@ jobs:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Verify the requested ref is an existing tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: git rev-parse --verify "refs/tags/${RELEASE_TAG}^{commit}" >/dev/null
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
