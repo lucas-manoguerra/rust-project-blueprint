@@ -37,6 +37,9 @@ El workflow API compatibility es opt-in: añade la etiqueta check-api-compatibil
 
 Los informes se guardan en reports/; consulta [cómo interpretarlos](docs/operations/audit-reports.md). Los controles que no se ejecuten se marcan explícitamente como SKIP.
 
+## Releases y distribución
+El workflow de release valida el tag SemVer contra Cargo.toml y CHANGELOG.md, ejecuta las comprobaciones y genera un paquete fuente Cargo con checksum SHA-256. No publica automáticamente ni crea releases. Consulta el [proceso de release](docs/release/process.md) para preparar publicaciones y definir targets multiplataforma cuando el proyecto distribuya binarios.
+
 ## Diseño y decisiones
 La estructura inicial es pequeña deliberadamente. Crea un workspace solo si los límites de compilación, distribución, reutilización o aislamiento de dependencias lo justifican. Cargo impide ciclos entre crates, pero no garantiza cohesión de módulos ni límites de dominio; consulta [guardas de arquitectura](docs/architecture/guardrails.md). Registra decisiones duraderas con la [plantilla ADR](docs/architecture/adr-template.md).
 
