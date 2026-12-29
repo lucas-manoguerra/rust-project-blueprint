@@ -25,7 +25,8 @@ Este flujo está separado de la validación/empaquetado habitual. No crea tags, 
 Antes de usar el flujo, configura el entorno `release-approval` en **Settings → Environments**:
 1. Añade como único Required reviewer al mantenedor responsable (o los revisores reales que correspondan).
 2. Deja desactivado **Prevent self-review** para que el único mantenedor pueda aprobar su propia ejecución manual.
-3. Guarda las reglas de protección.
+3. Desactiva **Allow administrators to bypass configured protection rules** para impedir que el job continúe sin la aprobación configurada.
+4. Guarda las reglas de protección.
 
 GitHub permite que una sola persona de la lista de Required reviewers apruebe el job. La configuración de este entorno es una condición de seguridad: el workflow consulta la configuración antes de compilar y falla sin crear attestations si no encuentra un Required reviewer o si está activado Prevent self-review. No alcanza con que exista un entorno sin reglas de protección.
 
