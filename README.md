@@ -23,7 +23,7 @@ Plantilla adaptable para bibliotecas, CLI, servicios y workspaces Rust. Proporci
     cargo test --workspace --all-features
     cargo test --workspace --doc
     cargo doc --workspace --no-deps
-    cargo deny check --all-features
+    cargo deny check
 
 ## CI
 La matriz inicial ejecuta calidad en Linux, Windows y macOS, además de comprobar la MSRV declarada. Los workflows de seguridad ejecutan RustSec y cargo-deny; CodeQL analiza el código. Adapta targets y sistemas operativos al soporte real del producto: una matriz verde no sustituye pruebas sobre plataformas que no se declaran soportadas.
