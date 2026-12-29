@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      # Library templates may intentionally omit Cargo.lock; resolve the graph in CI.
+      - name: Generate dependency lockfile
+        run: cargo generate-lockfile
       - name: RustSec advisory database
         uses: rustsec/audit-check@v2
         with:
