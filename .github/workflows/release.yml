@@ -73,6 +73,10 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: cargo cyclonedx --format json --spec-version 1.7 --override-filename sbom.cdx
 
+      - name: Validate CycloneDX document
+        run: |
+          python3 -c "import json; from pathlib import Path; bom=json.loads(Path('sbom.cdx.json').read_text()); assert bom.get('bomFormat') == 'CycloneDX'; assert bom.get('specVersion') == '1.7'; assert isinstance(bom.get('components'), list)"
+
       - name: Generate SHA-256 checksums
         shell: bash
         run: |
