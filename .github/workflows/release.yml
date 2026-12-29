@@ -71,7 +71,7 @@ jobs:
         run: cargo install cargo-cyclonedx --version 0.5.10 --locked
 
       - name: Generate CycloneDX SBOM
-        run: cargo cyclonedx --format json --spec-version 1.7 --override-filename sbom.cdx.json
+        run: cargo cyclonedx --format json --spec-version 1.7 --override-filename sbom.cdx
 
       - name: Generate SHA-256 checksums
         shell: bash
