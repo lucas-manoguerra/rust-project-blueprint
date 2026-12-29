@@ -6,7 +6,7 @@
 - Tipo de producto: biblioteca, binario, servicio o workspace.
 
 ## Precondiciones
-- Confirmar que el mantenedor autorizó preparar el release.
+- Confirmar que el mantenedor autorizó preparar el release. En un proyecto individual, la aprobación explícita de su único mantenedor es suficiente; no exigir una segunda aprobación.
 - Identificar el paquete publicable y su versión.
 - Confirmar que el tag apunta al commit revisado.
 - Verificar que existe una sección de changelog para la versión.
